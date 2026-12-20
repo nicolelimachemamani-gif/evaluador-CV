@@ -1,0 +1,15 @@
+Desarrollador(a) Backend Junior - Fintech en Lima (híbrido)
+
+Buscamos un desarrollador backend para construir los servicios de nuestra app de pagos.
+
+Requisitos:
+- 1 año de experiencia con Python (FastAPI o Django).
+- Bases de datos relacionales: PostgreSQL y SQL.
+- Contenedores con Docker.
+- Experiencia con Git y metodologías ágiles (Scrum).
+
+Deseable:
+- AWS (Lambda, RDS, S3).
+- CI/CD con GitHub Actions.
+- Pruebas unitarias con pytest.
+- Inglés intermedio.
