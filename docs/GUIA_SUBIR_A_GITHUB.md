@@ -123,7 +123,7 @@ git push
 |---|---|
 | `docker compose` dice que Docker no está corriendo | Abre Docker Desktop y espera a que diga "Engine running". |
 | El puerto 8000 está ocupado | Cambia `"8000:8000"` por `"8080:8000"` en `docker-compose.yml` y abre <http://localhost:8080>. |
-| "Los servidores de Gemini están saturados" (antes salía "error 503") | Es un problema temporal de Google con el plan gratuito. La app ya reintenta sola y prueba modelos de respaldo; si aun así falla, espera unos minutos. También puedes cambiar `GEMINI_MODEL=gemini-flash-lite-latest` en `.env`, que suele estar menos saturado. |
+| "Los servidores de Gemini están saturados" (antes salía "error 503") | Es un problema temporal de Google con el plan gratuito. La app ya reintenta sola y prueba modelos de respaldo; si aun así falla, espera unos minutos. Comprueba que `GEMINI_MODEL` sea `gemini-3.5-flash-lite` (en `.env` o en Render). |
 | El análisis tarda mucho | Lo normal es 10 a 40 segundos. La app corta a los 2 minutos y muestra un mensaje. Para medir Gemini con tu clave, ejecuta `python -m app.diagnostico` dentro de `backend`. En Render gratis, la primera visita tras 15 min sin uso tarda ~50 s extra en "despertar". |
 | "Se alcanzó el límite gratuito de Gemini" | Espera un minuto; el plan gratuito limita las solicitudes por minuto. |
 | "La GEMINI_API_KEY no es válida" | Revisa que la copiaste completa y sin espacios en `.env`. |

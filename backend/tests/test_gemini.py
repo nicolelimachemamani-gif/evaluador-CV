@@ -73,6 +73,13 @@ def test_si_un_modelo_tarda_pasa_al_siguiente():
     assert _modelos(llamadas) == ["principal", "respaldo"]
 
 
+def test_504_pasa_al_siguiente_modelo_sin_repetir():
+    llamadas = []
+    ev = _evaluador([_error(504), Respuesta()], llamadas)
+    assert ev.evaluar("cv", "oferta") == RESULTADO
+    assert _modelos(llamadas) == ["principal", "respaldo"]
+
+
 def test_mensaje_claro_si_todo_tarda():
     ev = _evaluador([httpx2.ReadTimeout("lento")] * 2, [])
     with pytest.raises(ErrorIA, match="tardando"):

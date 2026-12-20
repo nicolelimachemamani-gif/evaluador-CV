@@ -15,8 +15,8 @@ except ImportError:  # pragma: no cover
 log = logging.getLogger(__name__)
 
 # Errores temporales: el modelo está saturado (503), se pasó el límite por minuto (429)
-# o falló el servidor (500, 504). Vale la pena esperar y reintentar.
-CODIGOS_TEMPORALES = {429, 500, 503, 504}
+# o falló el servidor (500). Vale la pena esperar y reintentar.
+CODIGOS_TEMPORALES = {429, 500, 503}
 # Límite de texto que se envía (un CV normal tiene 3.000-8.000 caracteres).
 MAX_CARACTERES = 30_000
 
@@ -32,7 +32,7 @@ class EvaluadorGemini(EvaluadorIA):
         intentos: int = 2,
         espera_inicial: float = 2.0,
         tiempo_total: float = 120.0,
-        tiempo_por_llamada: float = 90.0,
+        tiempo_por_llamada: float = 40.0,
         razonamiento: str | None = "low",
     ):
         if not api_key:
@@ -111,6 +111,11 @@ class EvaluadorGemini(EvaluadorIA):
                     if e.code == 404:
                         log.warning("El modelo %s no existe; pruebo el siguiente", modelo)
                         ultimo = "inexistente"
+                        break
+                    if e.code == 504:
+                        # Google agotó el plazo: repetir el mismo modelo gastaría el tiempo del resto.
+                        log.warning("Gemini %s agotó el plazo (504); pruebo el siguiente", modelo)
+                        ultimo = "tiempo"
                         break
                     if e.code not in CODIGOS_TEMPORALES:
                         raise ErrorIA(f"Gemini devolvió un error ({e.code}).") from e
