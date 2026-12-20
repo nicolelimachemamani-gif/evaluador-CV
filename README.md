@@ -9,7 +9,7 @@
 
 Aplicación web que **compara tu CV con una oferta de trabajo** usando inteligencia artificial. Te da un puntaje de compatibilidad, las habilidades que ya cumples, las que te faltan y recomendaciones concretas para mejorar tu CV.
 
-> 🔗 **Demo en vivo:** _agrega aquí tu enlace de Render cuando lo despliegues_
+> 🔗 **Demo en vivo:** <https://evaluador-cv.onrender.com/>
 
 ![Resultado de un análisis](docs/capturas/resultado.png)
 
