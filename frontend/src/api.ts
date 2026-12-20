@@ -51,11 +51,11 @@ export async function analizar(cv: File, oferta: string): Promise<Analisis> {
   datos.append('cv', cv)
   datos.append('oferta', oferta)
   try {
-    // El backend corta a los 60 s; este margen evita esperar para siempre.
+    // El backend corta a los 120 s; este margen evita esperar para siempre.
     return await pedir('/api/analisis', {
       method: 'POST',
       body: datos,
-      signal: AbortSignal.timeout(90_000),
+      signal: AbortSignal.timeout(150_000),
     })
   } catch (e) {
     if (e instanceof DOMException && e.name === 'TimeoutError') {

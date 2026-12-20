@@ -17,7 +17,8 @@ log = logging.getLogger(__name__)
 # Errores temporales: el modelo está saturado (503), se pasó el límite por minuto (429)
 # o falló el servidor (500, 504). Vale la pena esperar y reintentar.
 CODIGOS_TEMPORALES = {429, 500, 503, 504}
-ERRORES_DE_RED = (_httpx.TimeoutException, _httpx.ConnectError)
+# Límite de texto que se envía (un CV normal tiene 3.000-8.000 caracteres).
+MAX_CARACTERES = 30_000
 
 
 class EvaluadorGemini(EvaluadorIA):
@@ -30,8 +31,8 @@ class EvaluadorGemini(EvaluadorIA):
         respaldos: list[str] | None = None,
         intentos: int = 2,
         espera_inicial: float = 2.0,
-        tiempo_total: float = 60.0,
-        tiempo_por_llamada: float = 30.0,
+        tiempo_total: float = 120.0,
+        tiempo_por_llamada: float = 90.0,
         razonamiento: str | None = "low",
     ):
         if not api_key:
@@ -57,12 +58,14 @@ class EvaluadorGemini(EvaluadorIA):
                 response_mime_type="application/json",
                 response_schema=ResultadoEvaluacion,
                 thinking_config=(types.ThinkingConfig(thinking_level=razonamiento) if razonamiento else None),
+                # Tope de longitud: evita respuestas larguísimas que tardan minutos.
+                max_output_tokens=8192,
                 http_options=types.HttpOptions(timeout=int(timeout * 1000)),
             ),
         )
 
     def evaluar(self, texto_cv: str, texto_oferta: str) -> ResultadoEvaluacion:
-        contenido = armar_mensaje(texto_cv, texto_oferta)
+        contenido = armar_mensaje(texto_cv[:MAX_CARACTERES], texto_oferta[:MAX_CARACTERES])
         limite = time.monotonic() + self.tiempo_total
         ultimo: str = "saturado"
 
@@ -72,17 +75,31 @@ class EvaluadorGemini(EvaluadorIA):
             while intento < self.intentos:
                 intento += 1
                 restante = limite - time.monotonic()
-                if restante < 5:
-                    return self._fallar("tiempo")
+                if restante < 15:
+                    return self._fallar(ultimo if ultimo != "saturado" else "tiempo")
+                inicio = time.monotonic()
                 try:
                     respuesta = self._llamar(
                         modelo, contenido, min(self.tiempo_por_llamada, restante), razonamiento
                     )
+                    uso = respuesta.usage_metadata
+                    log.info(
+                        "Gemini %s respondió en %.1f s (tokens: entrada=%s, salida=%s, razonamiento=%s)",
+                        modelo,
+                        time.monotonic() - inicio,
+                        uso and uso.prompt_token_count,
+                        uso and uso.candidates_token_count,
+                        uso and uso.thoughts_token_count,
+                    )
                     return self._interpretar(respuesta)
-                except ERRORES_DE_RED as e:
-                    log.warning("Gemini %s no respondió a tiempo (%s)", modelo, type(e).__name__)
+                except _httpx.TimeoutException:
+                    log.warning("Gemini %s no respondió en %.0f s", modelo, time.monotonic() - inicio)
                     ultimo = "tiempo"
-                    break  # Si un modelo es lento, mejor probar el siguiente.
+                    break  # Si un modelo es lento, se prueba el siguiente (si queda tiempo).
+                except _httpx.ConnectError as e:
+                    log.warning("No se pudo conectar con Gemini: %s", e)
+                    ultimo = "red"
+                    break
                 except errors.APIError as e:
                     if "API key" in str(e) or e.code in (401, 403):
                         raise ErrorIA("La GEMINI_API_KEY no es válida. Revisa tu archivo .env.") from e
@@ -110,6 +127,7 @@ class EvaluadorGemini(EvaluadorIA):
             "inexistente": "Ningún modelo de Gemini configurado está disponible. "
             "Revisa GEMINI_MODEL en tu .env.",
             "tiempo": "Gemini está tardando demasiado en responder. Inténtalo de nuevo en unos minutos.",
+            "red": "No se pudo conectar con Gemini. Revisa tu conexión a internet.",
             "saturado": "Los servidores de Gemini están saturados en este momento. "
             "Espera unos minutos e inténtalo de nuevo.",
         }

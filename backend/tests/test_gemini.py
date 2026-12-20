@@ -19,6 +19,7 @@ RESULTADO = ResultadoEvaluacion(
 
 class Respuesta:
     parsed = RESULTADO
+    usage_metadata = None
     text = None
 
 
