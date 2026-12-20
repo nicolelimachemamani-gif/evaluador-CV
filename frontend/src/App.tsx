@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { analizar, borrar, listar, obtener, salud, type Analisis, type AnalisisResumen } from './api'
 import Formulario from './components/Formulario'
 import Historial from './components/Historial'
+import Progreso from './components/Progreso'
 import ResultadoVista from './components/ResultadoVista'
 
 export default function App() {
@@ -68,12 +69,13 @@ export default function App() {
       <main className="contenido">
         <section className="columna-principal">
           <Formulario onEnviar={enviar} cargando={cargando} />
+          {cargando && <Progreso />}
           {error && (
             <div className="alerta" role="alert">
               {error}
             </div>
           )}
-          {analisis && <ResultadoVista analisis={analisis} />}
+          {analisis && !cargando && <ResultadoVista analisis={analisis} />}
         </section>
         <Historial
           items={historial}

@@ -46,11 +46,23 @@ async function pedir<T>(url: string, init?: RequestInit): Promise<T> {
   return (r.status === 204 ? undefined : await r.json()) as T
 }
 
-export function analizar(cv: File, oferta: string): Promise<Analisis> {
+export async function analizar(cv: File, oferta: string): Promise<Analisis> {
   const datos = new FormData()
   datos.append('cv', cv)
   datos.append('oferta', oferta)
-  return pedir('/api/analisis', { method: 'POST', body: datos })
+  try {
+    // El backend corta a los 60 s; este margen evita esperar para siempre.
+    return await pedir('/api/analisis', {
+      method: 'POST',
+      body: datos,
+      signal: AbortSignal.timeout(90_000),
+    })
+  } catch (e) {
+    if (e instanceof DOMException && e.name === 'TimeoutError') {
+      throw new Error('El análisis tardó demasiado. Inténtalo de nuevo en unos minutos.')
+    }
+    throw e
+  }
 }
 
 export const listar = () => pedir<AnalisisResumen[]>('/api/analisis')

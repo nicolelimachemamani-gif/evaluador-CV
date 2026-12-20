@@ -11,7 +11,9 @@ def crear_evaluador(settings: Settings) -> EvaluadorIA:
     if settings.ia_provider == "gemini":
         from app.services.ia.gemini import EvaluadorGemini
 
-        return EvaluadorGemini(settings.gemini_api_key, settings.gemini_model)
+        return EvaluadorGemini(
+            settings.gemini_api_key, settings.gemini_model, settings.gemini_modelos_respaldo
+        )
     from app.services.ia.demo import EvaluadorDemo
 
     return EvaluadorDemo()

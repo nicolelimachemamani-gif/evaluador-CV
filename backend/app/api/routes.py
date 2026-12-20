@@ -1,6 +1,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -74,7 +75,9 @@ async def crear_analisis(
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(e)) from e
 
     try:
-        resultado = evaluador.evaluar(texto_cv, oferta)
+        # La llamada a la IA es lenta y bloqueante: se ejecuta en otro hilo para no
+        # congelar el servidor mientras tanto.
+        resultado = await run_in_threadpool(evaluador.evaluar, texto_cv, oferta)
     except ErrorIA as e:
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, str(e)) from e
 
