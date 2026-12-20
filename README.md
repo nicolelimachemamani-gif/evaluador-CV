@@ -1,4 +1,4 @@
-# 📄 Evaluador de CV con IA
+# Evaluador de CV con IA
 
 ![CI](https://github.com/nicolelimachemamani-gif/evaluador-CV/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
@@ -9,11 +9,11 @@
 
 Aplicación web que **compara tu CV con una oferta de trabajo** usando inteligencia artificial. Te da un puntaje de compatibilidad, las habilidades que ya cumples, las que te faltan y recomendaciones concretas para mejorar tu CV.
 
-> 🔗 **Demo en vivo:** <https://evaluador-cv.onrender.com/>
+> **Demo en vivo:** <https://evaluador-cv.onrender.com/>
 
 ![Resultado de un análisis](docs/capturas/resultado.png)
 
-## ✨ Funcionalidades
+## Funcionalidades
 
 - **Sube tu CV en PDF** (arrastrar y soltar) y pega la descripción del puesto.
 - **Puntaje de 0 a 100** de qué tan bien encajas con la oferta.
@@ -22,7 +22,7 @@ Aplicación web que **compara tu CV con una oferta de trabajo** usando inteligen
 - **Historial** de análisis guardado en PostgreSQL.
 - **Varios proveedores de IA**: Gemini (plan gratuito), Claude o un **modo demo** que funciona sin clave.
 
-## 🏗️ Arquitectura
+## Arquitectura
 
 ```mermaid
 flowchart LR
@@ -45,7 +45,7 @@ flowchart LR
 - **Validación de entrada.** Se verifica que el archivo sea un PDF real (firma `%PDF`), su tamaño máximo y que tenga texto (no un escaneo).
 - **Una sola imagen Docker.** Un build multi-etapa compila React y lo sirve desde FastAPI, lo que simplifica el despliegue.
 
-## 🧰 Tecnologías
+## Tecnologías
 
 | Capa | Tecnología |
 |---|---|
@@ -56,7 +56,7 @@ flowchart LR
 | Calidad | pytest, Ruff, oxlint |
 | DevOps | Docker, Docker Compose, GitHub Actions, Render |
 
-## 🚀 Cómo ejecutarlo
+## Cómo ejecutarlo
 
 ### Opción 1: con Docker (recomendada)
 
@@ -104,7 +104,7 @@ Puedes obtener una clave gratuita de Gemini en [Google AI Studio](https://aistud
 
 En la carpeta [`ejemplos/`](ejemplos) hay un CV y una oferta de prueba.
 
-## 🧪 Pruebas
+## Pruebas
 
 ```bash
 cd backend
@@ -114,7 +114,7 @@ ruff check .
 
 La integración continua (GitHub Actions) ejecuta en cada push: lint y tests del backend, lint y build del frontend, y construye la imagen Docker con una prueba de humo.
 
-## 📡 API
+## API
 
 | Método | Ruta | Descripción |
 |---|---|---|
@@ -124,7 +124,7 @@ La integración continua (GitHub Actions) ejecuta en cada push: lint y tests del
 | `DELETE` | `/api/analisis/{id}` | Borra un análisis |
 | `GET` | `/api/salud` | Estado del servicio |
 
-## 📁 Estructura
+## Estructura
 
 ```
 evaluador-CV/
@@ -145,12 +145,12 @@ evaluador-CV/
 └── render.yaml                   # Despliegue en Render
 ```
 
-## 🗺️ Próximas mejoras
+## Próximas mejoras
 
 - Soporte para CV en Word (.docx) y PDFs escaneados con OCR.
 - Generar una versión mejorada del CV adaptada a la oferta.
 - Autenticación para que cada usuario vea solo su historial.
 
-## 📝 Licencia
+## Licencia
 
 MIT. Ver [LICENSE](LICENSE).

@@ -5,28 +5,30 @@ function nivel(p: number) {
 }
 
 export default function Puntaje({ valor }: { valor: number }) {
-  const radio = 52
+  const radio = 54
   const circ = 2 * Math.PI * radio
   const n = nivel(valor)
+  const valorSeguro = Math.max(0, Math.min(100, valor))
+
   return (
     <div className={`puntaje ${n.clase}`}>
-      <svg viewBox="0 0 120 120" role="img" aria-label={`Puntaje ${valor} de 100`}>
-        <circle cx="60" cy="60" r={radio} className="pista" />
-        <circle
-          cx="60"
-          cy="60"
-          r={radio}
-          className="avance"
-          strokeDasharray={circ}
-          strokeDashoffset={circ * (1 - valor / 100)}
-        />
-        <text x="60" y="58" textAnchor="middle" className="numero">
-          {valor}
-        </text>
-        <text x="60" y="78" textAnchor="middle" className="de">
-          de 100
-        </text>
-      </svg>
+      <div className="puntaje-anillo">
+        <svg viewBox="0 0 132 132" role="img" aria-label={`Puntaje ${valorSeguro} de 100`}>
+          <circle cx="66" cy="66" r={radio} className="pista" />
+          <circle
+            cx="66"
+            cy="66"
+            r={radio}
+            className="avance"
+            strokeDasharray={circ}
+            strokeDashoffset={circ * (1 - valorSeguro / 100)}
+          />
+        </svg>
+        <div className="puntaje-centro">
+          <span className="numero">{valorSeguro}</span>
+          <span className="de">de 100</span>
+        </div>
+      </div>
       <span className="nivel">{n.texto}</span>
     </div>
   )
